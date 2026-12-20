@@ -26,13 +26,13 @@ How to disable the Nova design again following Firefox 162 update
 
 `nano /usr/lib/firefox/defaults/pref/autoconfig.js`
 
-put 
-
 ```sh
 //
 pref("general.config.filename", "mozilla.cfg");
 pref("general.config.obscure_value", 0);
 ```
+
+and
 
 `nano /usr/lib/firefox/mozilla.cfg`
 
