@@ -18,10 +18,11 @@ this small, it sounds remarkably natural. Heart v3 fits its voice model,
 pronunciation data, and WebAssembly engine into a **0.98 MB compressed browser
 bundle**. You can listen to it in the [browser demo](https://mesmer.tools/free-tools/tts-generator).
 
-Here's how I set it up with Speech Dispatcher on Arch Linux. Mesm TTS comes
-with ten English voices; this walkthrough uses **Heart v3** and **Miles** as
-examples. The bundled Node CLI loads the selected model for each utterance and
-generates the audio locally without a separate TTS server.
+Here's how I set it up with Speech Dispatcher on Arch Linux.
+
+I use **Heart v3** and **Miles** as examples, but you can choose any of Mesm
+TTS's [ten English voices](https://huggingface.co/mesmertech/mesm-tts#listen). The bundled Node CLI loads the selected model for
+each utterance and generates the audio locally without a separate TTS server.
 
 ```text
 spd-say → Speech Dispatcher (sd_generic) → wrapper → web/say.mjs → WAV → aplay
@@ -36,11 +37,14 @@ On Arch Linux, install Speech Dispatcher (which includes `sd_generic`) and
 sudo pacman -S --needed speech-dispatcher alsa-utils
 ```
 
-<!--You also need Node.js 20 or newer. An existing `nvm` installation works, or you
-can install Arch’s `nodejs` package.
+<small>
+You’ll need Node.js 20 or newer. If you already use `nvm`, your existing
+installation is fine as long as it meets that requirement. Otherwise, install
+Arch’s `nodejs` package.
 
-Install the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli)
-if you don’t already have `hf`, then download the files:-->
+If you don’t have `hf`, install the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli)
+before running the download command below.
+</small>
 
 ```bash
 hf download mesmertech/mesm-tts --local-dir "$HOME/Dev/Python/mesm-tts"
@@ -183,3 +187,7 @@ To make Mesm TTS the default, replace the existing `DefaultModule` line in
   above. Verify the absolute Node path and the wrapper's execute permission.
   If synthesis succeeds but `aplay` reports a device error, check your default
   ALSA output device separately with the WAV test in step 1.
+
+#### Related
+
+Looking for another local TTS option? My [Inflect setup for Speech Dispatcher](https://github.com/skorotkiewicz/inflect-speechd) can run alongside Mesm TTS.
