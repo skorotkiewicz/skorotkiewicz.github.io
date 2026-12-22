@@ -13,11 +13,15 @@ slug: mesm-tts-with-speech-dispatcher
 draft: false
 ---
 
-This setup adds Mesm TTS as a user-level Speech Dispatcher output module with
-two of Mesm TTS’s ten English voices: **Heart v3** and **Miles**. It can coexist
-with Inflect, Piper, or any other module. It runs the bundled Node/WebAssembly
-CLI locally, so it needs no Python environment, HTTP port, or separate systemd
-service. Node loads the model for each utterance.
+[Mesm TTS](https://huggingface.co/mesmertech/mesm-tts) surprised me: for something
+this small, it sounds remarkably natural. Heart v3 fits its voice model,
+pronunciation data, and WebAssembly engine into a **0.98 MB compressed browser
+bundle**. You can listen to it in the [browser demo](https://mesmer.tools/free-tools/tts-generator).
+
+Here's how I set it up with Speech Dispatcher on Arch Linux. Mesm TTS comes
+with ten English voices; this walkthrough uses **Heart v3** and **Miles** as
+examples. The bundled Node CLI loads the selected model for each utterance and
+generates the audio locally without a separate TTS server.
 
 ```text
 spd-say → Speech Dispatcher (sd_generic) → wrapper → web/say.mjs → WAV → aplay
@@ -25,20 +29,29 @@ spd-say → Speech Dispatcher (sd_generic) → wrapper → web/say.mjs → WAV �
 
 #### 1. Install and test the prerequisites
 
-You need Node.js 20 or newer, Speech Dispatcher (including `sd_generic`), and
-`aplay`. On Arch Linux, `speech-dispatcher` and `alsa-utils` supply the latter
-two. If you already have Node through `nvm`, use that installation.
+On Arch Linux, install Speech Dispatcher (which includes `sd_generic`) and
+`alsa-utils` (which provides `aplay`):
 
 ```bash
-hf download mesmertech/mesm-tts --local-dir mesm-tts
-cd ~/Dev/Python/mesm-tts
+sudo pacman -S --needed speech-dispatcher alsa-utils
+```
+
+<!--You also need Node.js 20 or newer. An existing `nvm` installation works, or you
+can install Arch’s `nodejs` package.
+
+Install the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli)
+if you don’t already have `hf`, then download the files:-->
+
+```bash
+hf download mesmertech/mesm-tts --local-dir "$HOME/Dev/Python/mesm-tts"
+cd "$HOME/Dev/Python/mesm-tts"
 node --version
 command -v node
 node web/say.mjs --list
 ```
 
-If the model or WASM files in your clone are Git LFS pointers rather than the
-actual files, install `git-lfs` and run `git lfs pull` from the repository.
+If you used `git clone` instead and got Git LFS pointers in place of the model
+or WASM files, install `git-lfs` and run `git lfs pull` from the repository.
 
 Test synthesis and playback before configuring Speech Dispatcher:
 
@@ -124,8 +137,8 @@ user config yet, copy `/etc/speech-dispatcher/speechd.conf` there first.
 AddModule "mesm-tts" "sd_generic" "mesm-tts-generic.conf"
 ```
 
-Leave `DefaultModule` unchanged while testing. On a systemd user setup, restart
-Speech Dispatcher to load the new module:
+On a systemd user setup, start or restart Speech Dispatcher to load the new
+module:
 
 ```bash
 systemctl --user restart speech-dispatcher.service
@@ -158,7 +171,6 @@ repo to handle words outside its lexicon.
 
 To make Mesm TTS the default, replace the existing `DefaultModule` line in
 `speechd.conf` with `DefaultModule mesm-tts` and restart Speech Dispatcher.
-Restore the previous line to switch back.
 
 #### Troubleshooting
 
