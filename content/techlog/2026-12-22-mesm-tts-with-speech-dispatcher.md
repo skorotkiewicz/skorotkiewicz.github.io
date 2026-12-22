@@ -28,6 +28,26 @@ each utterance and generates the audio locally without a separate TTS server.
 spd-say → Speech Dispatcher (sd_generic) → wrapper → web/say.mjs → WAV → aplay
 ```
 
+### Try Heart v3 in your browser
+
+<!--Type a short English sentence and press **Speak**. The first click downloads the
+voice model. Your text stays in this tab, and you don’t need Speech Dispatcher
+for this demo.-->
+
+<form id="mesm-tts-demo">
+  <p>
+    <label for="mesm-tts-text">Text to speak (up to 400 characters)</label><br>
+    <textarea id="mesm-tts-text" rows="3" maxlength="400" required style="width: 100%; box-sizing: border-box; font: inherit">Hello! This is Heart v3, speaking right in your browser.</textarea>
+  </p>
+  <p>
+    <button type="submit" disabled>Speak</button>
+    <button type="button" disabled>Stop</button>
+    <span role="status" aria-atomic="true"></span>
+  </p>
+</form>
+<noscript><p>Enable JavaScript to try the inline demo.</p></noscript>
+<script type="module" src="/mesm-tts/tts.mjs"></script>
+
 #### 1. Install and test the prerequisites
 
 On Arch Linux, install Speech Dispatcher (which includes `sd_generic`) and
